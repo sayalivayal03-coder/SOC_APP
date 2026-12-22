@@ -9,6 +9,11 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.7' }
-      - run: gradle assembleDebug
+      - run: |
+          [ -f soc-app.zip ] && unzip -o soc-app.zip
+          f=$(find . -name settings.gradle | head -1)
+          if [ -z "$f" ]; then echo "settings.gradle upload zali nahi"; ls -R; exit 1; fi
+          cd "$(dirname "$f")"
+          gradle assembleDebug
       - uses: actions/upload-artifact@v4
-        with: { name: SOC-Attendance-APK, path: app/build/outputs/apk/debug/app-debug.apk }
+        with: { name: SOC-Attendance-APK, path: '**/app-debug.apk' }
