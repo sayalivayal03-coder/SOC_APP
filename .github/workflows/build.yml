@@ -13,7 +13,13 @@ jobs:
           [ -f soc-app.zip ] && unzip -o soc-app.zip
           f=$(find . -name settings.gradle | head -1)
           if [ -z "$f" ]; then echo "settings.gradle upload zali nahi"; ls -R; exit 1; fi
-          cd "$(dirname "$f")"
+          d=$(dirname "$f")
+          if [ ! -f icon.png ]; then echo "icon.png upload zali nahi"; exit 1; fi
+          mkdir -p "$d/app/src/main/res/drawable-nodpi"
+          cp icon.png "$d/app/src/main/res/drawable-nodpi/app_icon.png"
+          m="$d/app/src/main/AndroidManifest.xml"
+          grep -q 'android:icon=' "$m" || sed -i 's|<application |<application android:icon="@drawable/app_icon" |' "$m"
+          cd "$d"
           gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with: { name: SOC-Attendance-APK, path: '**/app-debug.apk' }
