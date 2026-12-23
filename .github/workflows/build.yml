@@ -19,6 +19,7 @@ jobs:
           cp icon.png "$d/app/src/main/res/drawable-nodpi/app_icon.png"
           m="$d/app/src/main/AndroidManifest.xml"
           grep -q 'android:icon=' "$m" || sed -i 's|<application |<application android:icon="@drawable/app_icon" |' "$m"
+          [ -f TrackService.java ] && cp TrackService.java "$d/app/src/main/java/com/soc/attendance/TrackService.java"
           cd "$d"
           gradle assembleDebug
       - uses: actions/upload-artifact@v4
